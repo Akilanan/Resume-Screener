@@ -42,4 +42,4 @@ jobs:
           ! grep -q '/setup-admin' backend/app/api/v1/auth.py
           grep -q 'DEMO_MODE=false' .env.example
           grep -q 'allow_origins=allowed_origins' backend/app/main.py
-          ! grep -q 'allow_origins=\["\\*"\]' backend/app/main.py
+          ! grep -Fq 'allow_origins=["*"]' backend/app/main.py
