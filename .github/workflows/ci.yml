@@ -42,8 +42,12 @@ jobs:
               "your-super-secret-key" + "-change-in-production",
               "your-fernet-key-base64" + "-32-bytes==",
           ]
-          found = [value for value in forbidden if value in combined]
-          assert not found, f"Published default credentials/secrets remain: {found}"
+          found = {
+              value: [str(p) for p in tracked_text if value in p.read_text(errors="ignore")]
+              for value in forbidden
+          }
+          found = {value: paths for value, paths in found.items() if paths}
+          assert not found, f"Published default credentials/secrets remain in files: {found}"
 
           auth = Path("backend/app/api/v1/auth.py").read_text()
           assert '"/setup-admin"' not in auth, "Unauthenticated admin setup route must not exist"
