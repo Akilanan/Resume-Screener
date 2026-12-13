@@ -25,7 +25,7 @@ python -c "import secrets; print(secrets.token_urlsafe(48))"
 python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
 ```
 
-Edit `.env` and replace every `REPLACE_ME` placeholder. Use the first command's output for `SECRET_KEY`, the second for `ENCRYPTION_KEY`, and a separate long random value for `POSTGRES_PASSWORD`. Make sure the password in `DATABASE_URL` exactly matches `POSTGRES_PASSWORD`.
+Edit `.env` and replace every `REPLACE_ME` placeholder. Use the first command's output for `SECRET_KEY`, the second for `ENCRYPTION_KEY`, and a separate long random value for `POSTGRES_PASSWORD`. Make sure the password in `DATABASE_URL` exactly matches `POSTGRES_PASSWORD`. Set a separate random value for `RABBITMQ_PASSWORD` and keep `RABBITMQ_USER` as the custom local service account; do not use RabbitMQ's default `guest` account.
 
 Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` if you want the backend to create the first admin account at startup. Use a unique password. No default admin account or public admin-setup endpoint is provided.
 
@@ -40,7 +40,7 @@ docker compose up --build
 - Frontend: http://localhost:5173
 - Backend API: http://localhost:8000
 - API docs: http://localhost:8000/docs
-- RabbitMQ management: http://localhost:15672
+- RabbitMQ management: http://localhost:15672 (sign in with the `RABBITMQ_USER` and `RABBITMQ_PASSWORD` from `.env`)
 - Prometheus: http://localhost:9090
 - Grafana: http://localhost:3001
 
