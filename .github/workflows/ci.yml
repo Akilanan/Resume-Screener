@@ -32,6 +32,7 @@ jobs:
               p for p in root.rglob("*")
               if p.is_file()
               and ".git" not in p.parts
+              and ".github" not in p.parts
               and p.suffix.lower() in {".py", ".md", ".yml", ".yaml", ".tsx", ".ts", ".json", ".env"}
           ]
           combined = "\n".join(p.read_text(errors="ignore") for p in tracked_text)
