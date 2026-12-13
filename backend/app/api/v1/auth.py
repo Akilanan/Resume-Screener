@@ -10,6 +10,7 @@ from app.core.security import (
     generate_otp,
 )
 from app.core.config import settings
+from app.schemas.auth import LoginRequest, OTPVerifyRequest, RefreshRequest, TokenResponse
 import redis
 import smtplib
 import logging
@@ -42,8 +43,8 @@ def send_otp_email(to_email: str, otp: str) -> bool:
         return False
 
 
-@router.post("/login")
-def login(request, db: Session = Depends(get_db)):
+@router.post("/login", response_model=TokenResponse)
+def login(request: LoginRequest, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.email == request.email).first()
     if not user or not verify_password(request.password, user.hashed_password):
         raise HTTPException(status_code=401, detail="Invalid credentials")
@@ -72,8 +73,8 @@ def login(request, db: Session = Depends(get_db)):
     }
 
 
-@router.post("/verify-otp")
-def verify_otp(request, db: Session = Depends(get_db)):
+@router.post("/verify-otp", response_model=TokenResponse)
+def verify_otp(request: OTPVerifyRequest, db: Session = Depends(get_db)):
     stored_otp = redis_client.get(f"otp:{request.email}")
     if not stored_otp or stored_otp != request.otp:
         raise HTTPException(status_code=401, detail="Invalid or expired OTP")
@@ -95,7 +96,7 @@ def verify_otp(request, db: Session = Depends(get_db)):
 
 
 @router.post("/refresh")
-def refresh_token(request):
+def refresh_token(request: RefreshRequest):
     try:
         payload = decode_token(request.refresh_token)
         if payload.get("type") != "refresh":
