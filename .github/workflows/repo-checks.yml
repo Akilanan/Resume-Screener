@@ -32,7 +32,7 @@ jobs:
       - name: Check for published demo credentials
         run: |
           if grep -R -n -E 'Admin@123|admin@talentai.com|your-super-secret-key-change-in-production|your-fernet-key-base64-32-bytes==' \
-              --exclude-dir=.git --exclude='*.lock' .; then
+              --exclude-dir=.git --exclude='*.lock' --exclude='repo-checks.yml' .; then
             echo "A published demo credential or unsafe default remains."
             exit 1
           fi
