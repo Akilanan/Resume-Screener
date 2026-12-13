@@ -1,75 +1,78 @@
 # TalentAI — Resume Screener & Talent Intelligence Platform
 
-AI-powered bulk resume screening using LLM + event-driven async processing.
+A student-built prototype that demonstrates a resume-processing workflow with asynchronous jobs, a recruiter dashboard, and illustrative screening results.
+
+> **Project status:** local demonstration / prototype. This repository has not had an independent security review, production readiness review, or fairness validation. Do not use it to make real hiring decisions or process real candidate documents.
 
 ## Architecture
-Frontend (React) → FastAPI Backend → RabbitMQ Queue → AI Workers (x2) → PostgreSQL
 
-## Quick Start
+React frontend → FastAPI backend → RabbitMQ queue → worker → PostgreSQL, with Redis for OTP and progress updates. The Docker Compose configuration starts one worker replica.
 
-### 1. Configure Environment
-```bash
-# Ensure .env is populated with your LLM_API_KEY
-# If no key is set, the app will use a mock response fallback for testing.
+## Local setup
+
+### 1. Prepare environment variables
+
+Copy `.env.example` to `.env`:
+
+```powershell
+Copy-Item .env.example .env
 ```
 
-### 2. Start all services
-```bash
-docker-compose up --build
-```
-*Wait ~30 seconds for the database, queue, and API to completely initialize.*
+Generate unique values locally:
 
-### 3. Seed an Admin User
-Run this command in a new terminal window while the containers are running:
-```bash
-docker-compose exec backend python -c "
-from app.db.database import SessionLocal
-from app.db.models import User, UserRole
-from app.core.security import hash_password
-from app.core.encryption import encrypt
-
-db = SessionLocal()
-if not db.query(User).filter(User.email == 'admin@talentai.com').first():
-    admin = User(
-        email='admin@talentai.com',
-        name_encrypted=encrypt('Admin User'),
-        hashed_password=hash_password('Admin@123'),
-        role=UserRole.admin
-    )
-    db.add(admin)
-    db.commit()
-    print('✅ Admin created successfully!')
-else:
-    print('Admin already exists.')
-"
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
 ```
 
-### 4. Access the Platform
-- **Frontend App**: [http://localhost:5173](http://localhost:5173)
-- **API Docs**: [http://localhost:8000/docs](http://localhost:8000/docs)
-- **RabbitMQ Dashboard**: [http://localhost:15672](http://localhost:15672) (guest / guest)
-- **Grafana**: [http://localhost:3001](http://localhost:3001)
+Edit `.env` and replace every `REPLACE_ME` placeholder. Use the first command's output for `SECRET_KEY`, the second for `ENCRYPTION_KEY`, and a separate long random value for `POSTGRES_PASSWORD`. Make sure the password in `DATABASE_URL` exactly matches `POSTGRES_PASSWORD`.
 
-### 🔑 Default Credentials
-- **Email**: `admin@talentai.com`
-- **Password**: `Admin@123`
-- **MFA / OTP**: Check the backend console logs for the 6-digit code.
+Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` if you want the backend to create the first admin account at startup. Use a unique password. No default admin account or public admin-setup endpoint is provided.
 
----
+### 2. Start the local services
 
-- ✅ Modern High-Fidelity Dashboard using **MUI** & **Radix UI**
-- ✅ Smooth animations and transitions via **Framer Motion**
-- ✅ JWT Authentication with MFA (OTP via console/email)
-- ✅ Role-based access: Admin vs HR
-- ✅ Async resume processing via RabbitMQ
-- ✅ PII encryption for all candidate data in DB using Fernet
-- ✅ 2 parallel workers for high-throughput screening
-- ✅ Complete observability with Prometheus & Grafana
-- ✅ Docker Compose single-command deployment
+```powershell
+docker compose up --build
+```
 
-## 🖥️ UI Showcase
-The platform features a modern, dark-themed recruitment dashboard designed for high-volume screening:
-- **Dashboard:** Overview of active job postings and candidate metrics.
-- **Screening Interface:** Intuitive drag-and-drop resume upload and job profile creation.
-- **AI Analysis:** Real-time scoring, skill matching, and candidate summaries.
-- **Candidate Intelligence:** Deep-dive into specific resumes with AI-generated insights.
+### 3. Open the local apps
+
+- Frontend: http://localhost:5173
+- Backend API: http://localhost:8000
+- API docs: http://localhost:8000/docs
+- RabbitMQ management: http://localhost:15672
+- Prometheus: http://localhost:9090
+- Grafana: http://localhost:3001
+
+The local services bind to localhost. Do not expose them publicly.
+
+## Demo behavior
+
+- `DEMO_MODE=false` is the default. OTPs are not returned in the API response or logged.
+- For a private local demonstration only, set `DEMO_MODE=true` to expose the OTP for testing if SMTP is unavailable. Never use this setting on a public deployment.
+- The worker is configured with `MOCK_MODE=true` in the local Compose file. Its scores are illustrative mock output, not scores from a validated hiring model.
+- Set an LLM API key and review the worker configuration before experimenting with live model calls.
+
+## Current capabilities
+
+- Create and manage job descriptions.
+- Upload PDF resumes for asynchronous processing.
+- Queue work through RabbitMQ and store records in PostgreSQL.
+- Display screening status and illustrative scoring information.
+- Use OTP-based login for the configured local admin account.
+
+## Important limitations
+
+- No independent security or penetration test has been completed.
+- No fairness, validity, or adverse-impact study has been completed for screening scores.
+- No verified production data-retention, deletion, or candidate-consent workflow is provided.
+- Mock scores must not be used as hiring recommendations or as the sole basis for candidate decisions.
+- Before any real deployment, add managed secrets, HTTPS, strict access control, audit logging, data-retention/deletion controls, backups, monitoring, and an independent security review.
+
+## Repository
+
+- Frontend: [frontend/](frontend/)
+- Backend: [backend/](backend/)
+- Worker: [worker/](worker/)
+- Local configuration template: [.env.example](.env.example)
+- Development notes: [IMPROVEMENTS.md](IMPROVEMENTS.md)
