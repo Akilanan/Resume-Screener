@@ -19,7 +19,7 @@ Copy `.env.example` to `.env`, then replace all `REPLACE_ME` values. Generate se
 
 ```bash
 python -c "import secrets; print(secrets.token_urlsafe(48))"
-python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+python -c "import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())"
 ```
 
 Set:
