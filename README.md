@@ -22,12 +22,12 @@ Generate unique values locally:
 
 ```powershell
 python -c "import secrets; print(secrets.token_urlsafe(48))"
-python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+python -c "import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())"
 ```
 
 Edit `.env` and replace every `REPLACE_ME` placeholder. Use the first command's output for `SECRET_KEY`, the second for `ENCRYPTION_KEY`, and a separate long random value for `POSTGRES_PASSWORD`. Make sure the password in `DATABASE_URL` exactly matches `POSTGRES_PASSWORD`. Set a separate random value for `RABBITMQ_PASSWORD` and keep `RABBITMQ_USER` as the custom local service account; do not use RabbitMQ's default `guest` account.
 
-Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` if you want the backend to create the first admin account at startup. Use a unique password. No default admin account or public admin-setup endpoint is provided.
+Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` if you want the backend to create the first admin account at startup. Use a unique password. Configure SMTP credentials if you want OTP codes delivered by email while `DEMO_MODE=false`. For a private local test only, `DEMO_MODE=true` exposes the OTP in the response/log when SMTP delivery fails. No default admin account or public admin-setup endpoint is provided.
 
 ### 2. Start the local services
 
