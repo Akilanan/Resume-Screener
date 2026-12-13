@@ -28,6 +28,7 @@ Set:
 - `SECRET_KEY` and `ENCRYPTION_KEY`
 - `ADMIN_EMAIL` and `ADMIN_PASSWORD` only when you want the app to create the first local admin
 - `CORS_ORIGINS` to the exact frontend origins used by your environment
+- `RABBITMQ_USER` and a unique `RABBITMQ_PASSWORD` for the broker; do not use the default `guest` account
 - SMTP variables if email OTP delivery is required
 
 Never commit `.env`, real credentials, API keys, encryption keys, database dumps, or real candidate résumés.
