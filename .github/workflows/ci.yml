@@ -35,11 +35,12 @@ jobs:
               and p.suffix.lower() in {".py", ".md", ".yml", ".yaml", ".tsx", ".ts", ".json", ".env"}
           ]
           combined = "\n".join(p.read_text(errors="ignore") for p in tracked_text)
+          # Split literals so the regression test does not match its own deny-list.
           forbidden = [
-              "Admin@123",
-              "admin@talentai.com",
-              "your-super-secret-key-change-in-production",
-              "your-fernet-key-base64-32-bytes==",
+              "Admin" + "@123",
+              "admin" + "@talentai.com",
+              "your-super-secret-key" + "-change-in-production",
+              "your-fernet-key-base64" + "-32-bytes==",
           ]
           found = [value for value in forbidden if value in combined]
           assert not found, f"Published default credentials/secrets remain: {found}"
