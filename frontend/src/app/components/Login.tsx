@@ -97,7 +97,7 @@ export function Login() {
                       <Input
                         id="email"
                         type="email"
-                        placeholder="admin@talentai.com"
+                        placeholder="you@example.com"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         className="bg-white/5 border-white/10 focus:border-violet-500/50 transition-colors"
