@@ -14,6 +14,8 @@ class Settings(BaseSettings):
 
     REDIS_HOST: str = "redis"
     RABBITMQ_HOST: str = "rabbitmq"
+    RABBITMQ_USER: str
+    RABBITMQ_PASSWORD: str
     LLM_PROVIDER: str = "openai"  # "openai" | "gemini"
     LLM_API_KEY: str = ""
     SMTP_HOST: str = "smtp.gmail.com"
