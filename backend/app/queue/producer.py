@@ -9,7 +9,12 @@ logger = logging.getLogger(__name__)
 def publish_resume_job(message: dict):
     try:
         connection = pika.BlockingConnection(
-            pika.ConnectionParameters(host=settings.RABBITMQ_HOST)
+            pika.ConnectionParameters(
+                host=settings.RABBITMQ_HOST,
+                credentials=pika.PlainCredentials(
+                    settings.RABBITMQ_USER, settings.RABBITMQ_PASSWORD
+                ),
+            )
         )
         channel = connection.channel()
         channel.queue_declare(queue="resume_queue", durable=True)
