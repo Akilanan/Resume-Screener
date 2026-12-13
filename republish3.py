@@ -6,7 +6,9 @@ import os
 conn = pika.BlockingConnection(
     pika.ConnectionParameters(
         host=os.getenv('RABBITMQ_HOST', 'rabbitmq'),
-        credentials=pika.PlainCredentials('guest', 'guest')
+        credentials=pika.PlainCredentials(
+            os.environ["RABBITMQ_USER"], os.environ["RABBITMQ_PASSWORD"]
+        )
     )
 )
 ch = conn.channel()
