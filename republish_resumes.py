@@ -6,17 +6,16 @@ import pika
 import json
 import uuid
 
-# Set environment for local testing
-os.environ['RABBITMQ_HOST'] = 'localhost'
-
 # RabbitMQ connection
 def get_rabbitmq_connection():
     try:
         connection = pika.BlockingConnection(
             pika.ConnectionParameters(
-                host='localhost',
+                host=os.getenv('RABBITMQ_HOST', 'localhost'),
                 port=5672,
-                credentials=pika.PlainCredentials('guest', 'guest')
+                credentials=pika.PlainCredentials(
+            os.environ["RABBITMQ_USER"], os.environ["RABBITMQ_PASSWORD"]
+        )
             )
         )
         return connection
