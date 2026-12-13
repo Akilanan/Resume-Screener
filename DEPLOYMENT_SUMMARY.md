@@ -17,8 +17,8 @@ The local Compose file runs a single worker replica and enables mock scoring. Th
 ## Local setup and access
 
 1. Copy `.env.example` to `.env`.
-2. Replace all placeholder values. Generate `SECRET_KEY` and `ENCRYPTION_KEY` locally; use a long random database password.
-3. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` to create the first local admin.
+2. Replace all placeholder values. Generate `SECRET_KEY` with `python -c "import secrets; print(secrets.token_urlsafe(48))"` and `ENCRYPTION_KEY` with `python -c "import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())"`; use a separate long random database and RabbitMQ password.
+3. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` to create the first local admin. Configure SMTP credentials to receive OTP codes while `DEMO_MODE=false`; use `DEMO_MODE=true` only for a private local demo.
 4. Keep `DEMO_MODE=false` by default. Enable it only for a private local demo if you need the OTP exposed for testing.
 5. Start with:
 
