@@ -1,4 +1,5 @@
 name: Repository checks
+# Run on pull requests to validate security-sensitive configuration changes.
 
 on:
   pull_request:
