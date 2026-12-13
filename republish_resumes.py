@@ -14,8 +14,8 @@ def get_rabbitmq_connection():
                 host=os.getenv('RABBITMQ_HOST', 'localhost'),
                 port=5672,
                 credentials=pika.PlainCredentials(
-            os.environ["RABBITMQ_USER"], os.environ["RABBITMQ_PASSWORD"]
-        )
+                    os.environ["RABBITMQ_USER"], os.environ["RABBITMQ_PASSWORD"]
+                )
             )
         )
         return connection
