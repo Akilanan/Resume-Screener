@@ -14,7 +14,9 @@ def republish_stuck_resumes():
             pika.ConnectionParameters(
                 host=os.getenv('RABBITMQ_HOST', 'rabbitmq'),
                 port=5672,
-                credentials=pika.PlainCredentials('guest', 'guest'),
+                credentials=pika.PlainCredentials(
+            os.environ["RABBITMQ_USER"], os.environ["RABBITMQ_PASSWORD"]
+        ),
                 connection_attempts=3,
                 retry_delay=2
             )
