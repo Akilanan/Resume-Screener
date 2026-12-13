@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - security/demo-credential-cleanup
+
+jobs:
+  security-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compile backend and worker
+        run: python -m compileall -q backend worker
+
+      - name: Check for demo credentials and unsafe defaults
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          root = Path(".")
+          tracked_text = [
+              p for p in root.rglob("*")
+              if p.is_file()
+              and ".git" not in p.parts
+              and p.suffix.lower() in {".py", ".md", ".yml", ".yaml", ".tsx", ".ts", ".json", ".env"}
+          ]
+          combined = "\n".join(p.read_text(errors="ignore") for p in tracked_text)
+          forbidden = [
+              "Admin@123",
+              "admin@talentai.com",
+              "your-super-secret-key-change-in-production",
+              "your-fernet-key-base64-32-bytes==",
+          ]
+          found = [value for value in forbidden if value in combined]
+          assert not found, f"Published default credentials/secrets remain: {found}"
+
+          auth = Path("backend/app/api/v1/auth.py").read_text()
+          assert '"/setup-admin"' not in auth, "Unauthenticated admin setup route must not exist"
+          assert "settings.DEMO_MODE" in auth, "OTP exposure must be gated by DEMO_MODE"
+
+          main = Path("backend/app/main.py").read_text()
+          assert 'allow_origins=["*"]' not in main, "Wildcard CORS with credentials is not allowed"
+          assert "settings.CORS_ORIGINS" in main, "CORS must use the explicit allow-list"
+
+          config = Path("backend/app/core/config.py").read_text()
+          for required in ("DATABASE_URL: str", "SECRET_KEY: str", "ENCRYPTION_KEY: str",
+                           "RABBITMQ_USER: str", "RABBITMQ_PASSWORD: str"):
+              assert required in config, f"Required environment setting missing: {required}"
+
+          print("Security configuration checks passed.")
+          PY
+
+      - name: Validate Docker Compose configuration
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build
