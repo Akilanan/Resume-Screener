@@ -22,3 +22,4 @@ class TokenResponse(BaseModel):
     role: str | None = None
     mfa_required: bool = False
     message: str | None = None
+    otp: str | None = None
