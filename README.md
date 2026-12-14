@@ -6,7 +6,18 @@ A student-built prototype that demonstrates a resume-processing workflow with as
 
 ## Architecture
 
-React frontend → FastAPI backend → RabbitMQ queue → worker → PostgreSQL, with Redis for OTP and progress updates. The Docker Compose configuration starts one worker replica.
+\`\`\`mermaid
+flowchart LR
+  Recruiter[Recruiter] --> UI[React frontend]
+  UI --> API[FastAPI backend]
+  API --> Queue[RabbitMQ]
+  Queue --> Worker[Resume worker]
+  Worker --> DB[(PostgreSQL)]
+  API <--> Redis[(Redis: OTP and progress)]
+  Worker --> Redis
+\`\`\`
+
+The API accepts work and queues it; the worker processes queued jobs and persists their state. The current Docker Compose configuration starts one worker replica. Screening scores are mock output and are not a validated hiring model.
 
 ## Local setup
 
