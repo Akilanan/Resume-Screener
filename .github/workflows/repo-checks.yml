@@ -1,0 +1,46 @@
+name: Repository checks
+# Run on pull requests to validate security-sensitive configuration changes.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  static-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compile Python sources
+        run: python -m compileall -q backend worker test_app.py test_upload.py
+
+      - name: Validate Docker Compose configuration
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+
+      - name: Check for published demo credentials
+        run: |
+          if grep -R -n -E 'Admin@123|admin@talentai.com|your-super-secret-key-change-in-production|your-fernet-key-base64-32-bytes==' \
+              --exclude-dir=.git --exclude='*.lock' --exclude='repo-checks.yml' .; then
+            echo "A published demo credential or unsafe default remains."
+            exit 1
+          fi
+
+      - name: Check authentication and CORS hardening
+        run: |
+          ! grep -q '/setup-admin' backend/app/api/v1/auth.py
+          grep -q 'DEMO_MODE=false' .env.example
+          grep -q 'allow_origins=allowed_origins' backend/app/main.py
+          ! grep -Fq 'allow_origins=["*"]' backend/app/main.py

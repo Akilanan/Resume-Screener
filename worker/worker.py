@@ -212,6 +212,9 @@ def setup_rabbitmq():
     connection = pika.BlockingConnection(
         pika.ConnectionParameters(
             host=os.getenv("RABBITMQ_HOST", "rabbitmq"),
+            credentials=pika.PlainCredentials(
+                os.environ["RABBITMQ_USER"], os.environ["RABBITMQ_PASSWORD"]
+            ),
             connection_attempts=3,
             retry_delay=2,
             heartbeat=60

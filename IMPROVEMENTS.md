@@ -1,147 +1,56 @@
-# TalentAI Backend - Improvements & Setup Guide
+# TalentAI — Local Development Notes
 
-## Improvements Applied ✨
+This repository is a student project and local demonstration, not a production-ready recruitment system. Do not process real candidate data or upload personal documents unless you have the necessary consent, security controls, retention rules, and a reviewed deployment.
 
-### Security Enhancements
-1. **Input Validation**
-   - Added `validators.py` module for string sanitization
-   - EmailStr validation for emails
-   - HTML escaping for user input
-   - Password strength validation
+## Current project scope
 
-2. **Error Handling**
-   - Global exception handler added
-   - Request ID tracking for debugging
-   - Detailed error logging with context
-   - Graceful fallbacks for service failures
+- React frontend and FastAPI backend
+- PostgreSQL for application records
+- Redis for short-lived OTP and progress messages
+- RabbitMQ for asynchronous resume-processing jobs
+- A worker that supports a mock scoring path for demonstrations
+- Optional SMTP and S3 configuration
 
-3. **CORS Hardening**
-   - Restricted to specific origins (localhost:5173, localhost:3000)
-   - Conditional opening for demo mode
-   - HTTP-only cookie support
+The local Docker Compose setup runs one worker replica. Mock scoring is not a validated hiring assessment and must not be used to make employment decisions.
 
-4. **Rate Limiting**
-   - Added `rate_limiter.py` module
-   - Per-IP rate limiting (5 requests per minute for login)
-   - Prevents brute force attacks
+## Environment configuration
 
-### Performance Optimizations
-1. **Database Connection Pooling**
-   - QueuePool with 10 base connections
-   - 20 overflow connections for peaks
-   - Connection recycling after 1 hour
-   - Pre-ping to detect broken connections
-   - 30-second connection timeout
+Copy `.env.example` to `.env`, then replace all `REPLACE_ME` values. Generate secrets locally:
 
-2. **Request Logging**
-   - Async request timing
-   - Request IDs for tracing
-   - Response time tracking
-   - X-Request-ID header for client tracking
-
-3. **Docker Optimization**
-   - Removed deprecated `version` field from docker-compose.yml
-   - Reduced image layers with proper caching
-
-### Code Quality
-1. **Type Safety**
-   - Pydantic models for request/response validation
-   - EmailStr for email validation
-   - Type hints throughout
-
-2. **Demo vs Production**
-   - DEMO_MODE environment variable controls OTP exposure
-   - Graceful degradation without LLM_API_KEY
-   - Mock mode fallback for development
-
-## Endpoints Added/Enhanced
-
-### Health Checks
-- `GET /` - Root endpoint with API info
-- `GET /health` - Simple health check
-- `GET /api/v1/health/detailed` - Full service health (DB, Redis, RabbitMQ)
-
-### Authentication
-- `POST /api/v1/auth/login` - Login with OTP MFA
-- `POST /api/v1/auth/verify-otp` - Verify OTP token
-- `POST /api/v1/auth/refresh` - Refresh access token
-
-## Configuration
-
-### Environment Variables
 ```bash
-# Core
-DATABASE_URL=postgresql://user:password@postgres:5432/talentai
-SECRET_KEY=your-super-secret-key-change-in-production
-ENCRYPTION_KEY=your-fernet-key-base64-32-bytes==
-
-# Services
-REDIS_HOST=redis
-RABBITMQ_HOST=rabbitmq
-
-# LLM Configuration
-LLM_API_KEY=sk-your-key-here
-LLM_PROVIDER=openai
-
-# Demo/Development
-DEMO_MODE=true  # Shows OTP in response
-MOCK_MODE=true  # Uses mock LLM scoring
-
-# Admin
-ADMIN_EMAIL=admin@talentai.com
-ADMIN_PASSWORD=Admin@123
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+python -c "import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())"
 ```
 
-## Performance Benchmarks
+Set:
+- `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB`
+- `DATABASE_URL` with the same database username, password, and database name
+- `SECRET_KEY` and `ENCRYPTION_KEY`
+- `ADMIN_EMAIL` and `ADMIN_PASSWORD` only when you want the app to create the first local admin
+- `CORS_ORIGINS` to the exact frontend origins used by your environment
+- `RABBITMQ_USER` and a unique `RABBITMQ_PASSWORD` for the broker; do not use the default `guest` account
+- SMTP variables if email OTP delivery is required
 
-- Typical request: 10-50ms
-- Database queries: 5-20ms
-- Auth endpoints with MFA: 50-100ms
+Never commit `.env`, real credentials, API keys, encryption keys, database dumps, or real candidate résumés.
 
-## Security Checklist
+## Demo mode
 
-- [ ] Change `SECRET_KEY` in production
-- [ ] Change `ENCRYPTION_KEY` in production
-- [ ] Set strong `ADMIN_PASSWORD`
-- [ ] Disable `DEMO_MODE` in production
-- [ ] Configure SMTP for real email sending
-- [ ] Use HTTPS in production
-- [ ] Set CORS_ORIGINS properly
-- [ ] Enable database encryption at rest
-- [ ] Use managed secrets (AWS Secrets Manager, etc.)
+- `DEMO_MODE=false` is the default. In this mode, OTP is never returned in the API response or written to logs.
+- For a private local demo only, you may temporarily set `DEMO_MODE=true`. If SMTP delivery fails, the OTP is written to the backend log to support local testing.
+- The Docker Compose worker uses `MOCK_MODE=true`; its scores are illustrative mock output, not live model judgments.
+- Do not expose the local demo services to the public internet.
 
-## Running
+## Local run
 
-### Development
 ```bash
-docker-compose up --build
-# Frontend: http://localhost:5173
-# Backend API: http://localhost:8000
-# API Docs: http://localhost:8000/docs
+docker compose up --build
 ```
 
-### Production
-```bash
-# Set production environment variables
-docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
-```
+The services bind to localhost ports. The app creates the first admin from `ADMIN_EMAIL` and `ADMIN_PASSWORD` if both are provided. There is no public default admin-setup endpoint.
 
-## Monitoring
+## Known limitations before any real deployment
 
-- Prometheus metrics: http://localhost:9090
-- Grafana dashboards: http://localhost:3001
-- Backend logs: `docker logs hack-backend-1`
-- Worker logs: `docker logs hack-worker-1`
-
-## Next Steps for Production
-
-1. Add database encryption
-2. Configure real email (SMTP)
-3. Add request signing/verification
-4. Implement API key authentication
-5. Add Redis for production session storage
-6. Enable database backups
-7. Configure CDN for static assets
-8. Add Web Application Firewall (WAF)
-9. Implement audit logging
-10. Add distributed tracing (Jaeger)
+- No independent security review or penetration test has been performed.
+- No fairness, validity, or adverse-impact study has been performed for screening scores.
+- No production data-retention, deletion, access-audit, or consent workflow has been verified.
+- Configure managed secrets, HTTPS, database backups, least-privilege access, monitoring, and explicit retention policies before any production use.

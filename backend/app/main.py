@@ -82,10 +82,15 @@ app = FastAPI(
     redoc_url="/redoc"
 )
 
-# CORS middleware
+# Use an explicit allow-list. Never fall back to a wildcard origin.
+allowed_origins = [
+    origin.strip()
+    for origin in settings.CORS_ORIGINS.split(",")
+    if origin.strip()
+]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:3000", "http://127.0.0.1:5173"] if settings.LLM_API_KEY else ["*"],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
@@ -177,7 +182,14 @@ def detailed_health():
     # Check RabbitMQ
     try:
         import pika
-        connection = pika.BlockingConnection(pika.ConnectionParameters(host='rabbitmq', connection_attempts=3, retry_delay=1))
+        connection = pika.BlockingConnection(
+            pika.ConnectionParameters(
+                host=settings.RABBITMQ_HOST,
+                credentials=pika.PlainCredentials(settings.RABBITMQ_USER, settings.RABBITMQ_PASSWORD),
+                connection_attempts=3,
+                retry_delay=1,
+            )
+        )
         connection.close()
         results["services"]["rabbitmq"] = {"status": "healthy"}
     except Exception as e:
